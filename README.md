@@ -1,171 +1,62 @@
-# Freesound.org Downloader
+# freesoundorg-downloader-python
 
-A modern Freesound.org downloader and API client with native browser-based authentication. No API token required — just log in once securely via your browser and gain programmatic access to Freesound.org audio samples responsibly.
+Command-line client for downloading sounds from Freesound.org with your own
+account. Authentication uses a normal browser login instead of an API key:
+the tool opens a Chromium-based browser, you sign in, and the session cookies
+are saved and reused for later requests.
 
-## Overview
+![Console session: browser login, then downloads by URL and by ID](screenshot.png)
 
-This open-source Python framework simplifies interaction with the Freesound.org API for educational and personal research. It uses secure browser integration for authentication, keeping credentials private. No OAuth token or API key needed—authentication happens via your browser session.
+## Features
 
-You are free to modify this code or integrate it into your own automation workflows for Freesound.org.
+- Browser-based login through the Chrome DevTools Protocol (`nodriver`); no
+  Selenium, no WebDriver binary, no API key.
+- Picks the first available Chromium browser: Chrome, Edge, Brave, Opera, Chromium.
+- Session cookies are stored and validated on start; login is repeated only
+  when they expire.
+- Interactive console with history (`prompt_toolkit`): paste a sound URL or ID.
+- Requests are rate-limited to stay within fair use.
 
-**Note:** For personal, non-commercial use only, respecting Freesound's terms and licenses.
-
-## Key Features
-
-- ✅ Secure auth via Chromium-based browser (Chrome, Edge, Brave, Opera) - no API token required
-- ✅ Automatic browser detection - uses Chrome if available, falls back to Edge/Brave/Opera
-- ✅ No extra drivers or Selenium needed
-- ✅ Session saving for reuse
-- ✅ API support with delays for fair use
-- ✅ Cross-platform
-- ✅ Interactive console with command history
-- ✅ Bulk download and audio sample access (planned)
-
-## Installation
-
-### Option 1: Quick Install (Recommended)
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/nordost8/freesoundorg-downloader-python.git
-   cd freesoundorg-downloader-python
-   ```
-
-2. Run the install script:
-   ```bash
-   ./install.sh
-   ```
-
-### Option 2: Manual Installation
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/nordost8/freesoundorg-downloader-python.git
-   cd freesoundorg-downloader-python
-   ```
-
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-### Option 3: Install as Package (Advanced)
+## Install
 
 ```bash
-pip install -e .
+git clone https://github.com/nordost8/freesoundorg-downloader-python.git
+cd freesoundorg-downloader-python
+pip install -r requirements.txt      # or: ./install.sh, or: pip install -e .
 ```
-
-This allows you to run `freesound-downloader` from anywhere.
-
-**Required packages:**
-- `nodriver` - Browser automation
-- `prompt-toolkit` - Interactive console
-- `rich` - Beautiful terminal output
 
 ## Usage
 
-### Quick Start
-
-1. **Run the interactive console:**
-   ```bash
-   python freesound_downloader.py
-   ```
-
-2. **First-time authentication:**
-   - Chromium-based browser will open automatically (Chrome, Edge, Brave, or Opera)
-   - Script automatically detects and uses the first available Chromium-based browser
-   - Priority order: Chrome → Edge → Brave → Opera → Chromium
-   - Log in to Freesound.org in the browser window
-   - Script detects successful login and closes browser
-   - Session is saved for future use
-   
-   **Note:** Requires a Chromium-based browser (Chrome, Edge, Brave, Opera, or Chromium). Firefox is not supported.
-
-3. **Find a sound on Freesound.org:**
-   - Open [freesound.org](https://freesound.org) in your browser
-   - Browse or search for sounds
-   - Click on a sound you want to download
-   - Copy the URL from your browser's address bar
-
-4. **Download the sound:**
-   - In the interactive console, paste the URL or enter the sound ID
-   - Example URL: `https://freesound.org/people/troyane/sounds/233770/`
-   - Example ID: `233770`
-   - Press Enter to download
-
-### Interactive Console Commands
-
-- **URL or Sound ID** - Download a sound
-  - Example: `https://freesound.org/people/user/sounds/12345/`
-  - Example: `12345`
-- **`help`** - Show help message
-- **`exit`** or **`quit`** - Exit the console
-- **`clear`** - Clear the screen
-
-### Custom Output Directory
-
 ```bash
-python freesound_downloader.py --output ./my_sounds
+python freesound_downloader.py                    # interactive console
+python freesound_downloader.py --output ./sounds  # custom download folder
 ```
 
-## Screenshot
+In the console:
 
-Here's a complete workflow example showing authentication and downloading sounds:
+| Input | Action |
+| --- | --- |
+| `https://freesound.org/people/<user>/sounds/<id>/` or `<id>` | Download the sound |
+| `help`, `clear`, `exit` | Console commands |
 
-![Screenshot](screenshot.png)
+## How it works
 
-The screenshot demonstrates:
-- Browser-based authentication flow
-- Interactive console with command history
-- Downloading sounds by URL or ID
-- Session persistence (cookies saved for reuse)
+1. Load saved cookies and check the session against Freesound.
+2. If the session is missing or expired, open the browser and wait for login.
+3. Capture the session cookies after login and store them locally.
+4. Use the session for downloads, with delays between requests.
 
-## How It Works
+## Limitations and roadmap
 
-1. Checks for saved session cookies
-2. If invalid or missing, opens browser for login
-3. Captures cookies securely from browser session
-4. Saves session for future use
-5. Uses cookies for API calls with appropriate delays
-6. Downloads sounds to specified directory
+- Downloads one sound at a time. Bulk download, packs, and search are planned.
+- Requires a Chromium-based browser; Firefox is not supported.
+- Tested on Ubuntu 24.04 with Python 3.12.
 
-## Important Disclaimer
+## Terms
 
-This is an independent tool, not affiliated with Freesound.org. For education/research purposes only. Please comply with Freesound's terms of service and respect content licenses. No warranty provided. Use responsibly.
-
-## Future Plans
-
-- 🔄 **Bulk download** - Download multiple sounds at once (not yet implemented)
-- 📦 **Sound pack support** - Download entire sound packs
-- 🔍 **Search integration** - Search and download directly from console
-- 📊 **Download queue** - Manage multiple downloads with progress tracking
-
-## Tested Systems
-
-This tool has been officially tested on the following systems:
-
-- ✅ **Ubuntu 24.04.3 LTS (Noble)** - Python 3.12.3, Linux kernel 6.17.0-14-generic
-- ⚠️ **Unofficial support** - Should theoretically work on Windows, macOS, and other Linux distributions with Python 3.8+, but not officially tested
-
-## AI Agent Friendly (Claude Code, Cursor...)
-
-This repository is optimized for AI coding assistants with clean code structure and comprehensive documentation.
-
-**Example prompt for your AI agent:**
-
-```
-Hi Agent, clone and open a console with the command to run this solution:
-https://github.com/nordost8/freesoundorg-downloader-python
-```
+Independent project, not affiliated with Freesound.org. Respect the
+Freesound terms of service and the license of each sound.
 
 ## License
 
-MIT License - see LICENSE file.
-
-## Search Keywords
-
-To help with discovery: freesound org login bypass python, freesound org userbot, freesound bulk downloader, freesound automatic download, freesound high quality downloader, python freesound open-source api client, freesound script, freesound.org downloader without api key, freesound automate, freesound org scraper without api key, freesound python client, freesound opensource client, freesound download no api key
-
----
-
-[![Telegram](https://img.icons8.com/color/48/000000/telegram-app.png)](https://t.me/nordost8)
+MIT. See [LICENSE](LICENSE).
